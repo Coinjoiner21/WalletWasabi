@@ -37,7 +37,7 @@ public class FilterProvidersTests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public async Task BitcoinP2pProvider_ReportsSynchronizedAtBlockTipAsync()
+	public async Task BitcoinP2pProvider_ChecksAgainSoonAtBlockTipAsync()
 	{
 		var blockHeaders = InitializeBlockchain(Network.RegTest);
 		var tip = blockHeaders.Tip;
@@ -48,8 +48,9 @@ public class FilterProvidersTests(ITestOutputHelper output)
 
 		var result = await provider((uint)tip.Height, tip.HashBlock, TestContext.Current.CancellationToken);
 
-		Assert.True(result.IsOk);
-		Assert.IsType<FiltersResponse.AlreadyOnBestBlock>(result.Value);
+		// Peers can announce a new block at any moment, so the synchronizer must not wait long to look again.
+		Assert.False(result.IsOk);
+		Assert.Equal(TimeSpan.FromSeconds(1), result.Error);
 	}
 
 	[Fact]

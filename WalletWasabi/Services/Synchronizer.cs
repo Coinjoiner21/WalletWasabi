@@ -205,18 +205,11 @@ public static class FilterProviders
 				return BestBlockUnknown;
 			}
 
-			if (filterHeadersTip.Height < fromHeight)
+			// Peers push new blocks to us, so having everything they sent so far is not being on the best block.
+			if (filterHeadersTip.Height <= fromHeight)
 			{
 				Logger.LogTrace($"Filter headers not synced past current position (tip: {filterHeadersTip.Height}, current: {fromHeight}), retrying in 1 second");
 				return FilterFetchingResult.Fail(TimeSpan.FromSeconds(1));
-			}
-
-			if (filterHeadersTip.Height == fromHeight)
-			{
-				// Filter headers can still be catching up after recovery or a restart.
-				return blockHeadersChain.Height == fromHeight
-					? AlreadyOnBestBlock
-					: FilterFetchingResult.Fail(TimeSpan.FromSeconds(1));
 			}
 
 			Logger.LogDebug($"Requesting filters from height {fromHeight + 1} (filter headers tip: {filterHeadersTip.Height})");
